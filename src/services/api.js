@@ -96,16 +96,137 @@ export async function registrarUsuarioAPI(datos) {
   });
 }
 
-
+// POST: renovar el JWT
 export async function renovarTokenAPI(token) {
   if (!token) {
-    throw new Error('No hay una sesión activa.');
+    throw new Error("No hay una sesión activa.");
   }
 
-  return apiRequest('/usuarios/renovar', {
-    method: 'POST',
+  return apiRequest("/usuarios/renovar", {
+    method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
     },
   });
 }
+
+// POST: guardar una compra en MongoDB Atlas
+export async function crearPedidoAPI(pedido, token) {
+  if (!token) {
+    throw new Error("Debes iniciar sesión para comprar.");
+  }
+
+  return apiRequest("/pedidos", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(pedido),
+  });
+}
+
+// GET: obtener las compras del usuario
+export async function obtenerMisPedidosAPI(token) {
+  if (!token) {
+    throw new Error("Debes iniciar sesión.");
+  }
+
+  return apiRequest("/pedidos/mios", {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+}
+
+
+ // GET: consultar el carrito desde MongoDB
+export async function obtenerCarritoAPI(token) {
+  if (!token) {
+    throw new Error("Debes iniciar sesión.");
+  }
+
+  return apiRequest("/carrito", {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+}
+
+// PUT: guardar o actualizar el carrito en MongoDB
+export async function guardarCarritoAPI(productos, token) {
+  if (!token) {
+    throw new Error("Debes iniciar sesión.");
+  }
+
+  return apiRequest("/carrito", {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify({
+      productos: productos
+    })
+  });
+}
+
+// DELETE: vaciar el carrito guardado en MongoDB
+export async function vaciarCarritoAPI(token) {
+  if (!token) {
+    throw new Error("Debes iniciar sesión.");
+  }
+
+  return apiRequest("/carrito", {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+}
+
+
+
+ // GET: consultar favoritos desde MongoDB
+export async function obtenerFavoritosAPI(token) {
+  if (!token) {
+    throw new Error("Debes iniciar sesión.");
+  }
+
+  return apiRequest("/favoritos", {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+}
+
+// PUT: guardar favoritos en MongoDB
+export async function guardarFavoritosAPI(productoIds, token) {
+  if (!token) {
+    throw new Error("Debes iniciar sesión.");
+  }
+
+  return apiRequest("/favoritos", {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify({ productoIds })
+  });
+}
+
+// DELETE: vaciar favoritos en MongoDB
+export async function vaciarFavoritosAPI(token) {
+  if (!token) {
+    throw new Error("Debes iniciar sesión.");
+  }
+
+  return apiRequest("/favoritos", {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+}
+

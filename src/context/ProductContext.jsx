@@ -24,7 +24,7 @@ export function ProductProvider({ children }) {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
 
-  // Consultar productos almacenados en H2
+  // Consultar productos almacenados en mongoDB atlas
   async function refrescarProductos() {
     try {
       setCargando(true);
@@ -34,18 +34,41 @@ export function ProductProvider({ children }) {
       setProductos(datos);
 
       return datos;
-    } catch (err) {
-      console.error('Error al cargar productos:', err);
-      setError('No se pudieron cargar los productos.');
-      throw err;
-    } finally {
+    
+  } catch (err) {
+    console.error('Error al cargar productos:', err);
+
+    // No mostrar productos antiguos si falla MongoDB
+    setProductos([]);
+
+    setError(
+      'No se pudo conectar con la base de datos.'
+    );
+
+    throw err;
+  }finally {
       setCargando(false);
     }
   }
 
+    
   useEffect(() => {
-    refrescarProductos().catch(() => {});
+    const verificarCatalogo = () => {
+      refrescarProductos().catch(() => {});
+    };
+
+    // Primera consulta al abrir la tienda
+    verificarCatalogo();
+
+    // Volver a consultar cada 15 segundos
+    const intervalo = setInterval(
+      verificarCatalogo,
+      15000
+    );
+
+    return () => clearInterval(intervalo);
   }, []);
+
 
   // Crear producto en Spring Boot
   async function agregarProducto(producto) {

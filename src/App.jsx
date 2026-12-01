@@ -58,7 +58,12 @@ function Tienda() {
     vaciarCarrito,
   } = useCart();
   const [busqueda, setBusqueda] = useState('');
-  const { productos } = useProducts();
+  const {
+    productos,
+    cargando,
+    error,
+    refrescarProductos
+  } = useProducts();
   const [categoria, setCategoria] = useState('Todas');
   const { favoritos, alternarFavorito } = useFavorites();
 
@@ -132,6 +137,45 @@ function Tienda() {
                   </select>
                 </div>
               </div>
+              
+              
+              {cargando && (
+                <p style={{ color: '#d88a9d', textAlign: 'center' }}>
+                  Cargando productos desde MongoDB...
+                </p>
+              )}
+
+              {error && (
+                <div
+                  role="alert"
+                  style={{
+                    textAlign: 'center',
+                    padding: '30px',
+                    color: '#ffffff'
+                  }}
+                >
+                  <h3>Catálogo no disponible</h3>
+
+                  <p>No se pudo conectar con la base de datos.</p>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      refrescarProductos().catch(() => {});
+                    }}
+                    style={{
+                      backgroundColor: '#d88a9d',
+                      color: '#ffffff',
+                      border: 'none',
+                      padding: '12px 24px',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    REINTENTAR CONEXIÓN
+                  </button>
+                </div>
+              )}
+
 
               <div className="row g-3 g-lg-4">
                 {productosFiltrados.map((producto) => (
@@ -145,7 +189,7 @@ function Tienda() {
                 ))}
               </div>
 
-              {productosFiltrados.length === 0 && (
+              {!cargando && !error && productosFiltrados.length === 0 && (
                 <div className="no-results">
                   <span>✿</span>
                   <h3>No encontramos esa prenda.</h3>

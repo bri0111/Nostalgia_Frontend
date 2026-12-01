@@ -31,37 +31,71 @@ export default function Checkout() {
   });
 
   const [error, setError] = useState('');
+  const [procesando, setProcesando] = useState(false);
 
-  function manejarCambio(e) {
-    const { name, value } = e.target;
-    setDatos((prev) => ({ ...prev, [name]: value }));
+  
+
+function manejarCambio(e) {
+  const { name, value } = e.target;
+
+  setDatos((datosAnteriores) => ({
+    ...datosAnteriores,
+    [name]: value
+  }));
+}
+
+
+async function manejarEnvio(e) {
+  e.preventDefault();
+
+  if (procesando) return;
+
+  setError('');
+
+  if (!autenticado) {
+    navigate('/login');
+    return;
   }
 
-  function manejarEnvio(e) {
-    e.preventDefault();
-    setError('');
+  if (carrito.length === 0) {
+    setError('Tu carrito está vacío.');
+    return;
+  }
 
-    if (!autenticado) {
-      navigate('/login');
-      return;
+  setProcesando(true);
+
+  try {
+    // Enviar el pedido a Spring Boot y MongoDB
+    const pedido = await registrarPedido(
+      carrito,
+      totalCarrito,
+      datos
+    );
+
+    if (!pedido?.id) {
+      throw new Error(
+        'No se recibió la confirmación del pedido.'
+      );
     }
 
-    if (carrito.length === 0) {
-      setError('Tu carrito está vacío.');
-      return;
-    }
-
-    // Registrar pedido de demostración
-    const pedido = registrarPedido(carrito, totalCarrito);
-
-    if (!pedido) {
-      setError('No se pudo registrar el pedido.');
-      return;
-    }
-
+    // Vaciar carrito solo después del guardado
     vaciarCarrito();
-    navigate('/compra-exitosa', { replace: true });
+
+    // Mostrar compra exitosa
+    navigate('/compra-exitosa', {
+      replace: true
+    });
+
+  } catch (error) {
+    setError(
+      error.message ||
+      'No se pudo registrar la compra.'
+    );
+  } finally {
+    setProcesando(false);
   }
+}
+
 
   if (carrito.length === 0) {
     return (
@@ -244,18 +278,21 @@ export default function Checkout() {
             Total del pedido: {precioCLP(totalCarrito)}
           </strong>
 
-          <button
-            type="submit"
-            className="btn btn-lg"
-            style={{
-              backgroundColor: '#d88a9d',
-              color: '#ffffff',
-              border: 'none',
-              fontWeight: 'bold'
-            }}
-          >
-            Simular compra
-          </button>
+    
+        <button
+          type="submit"
+          disabled={procesando}
+          className="btn btn-lg"
+          style={{
+            backgroundColor: '#d88a9d',
+            color: '#ffffff',
+            border: 'none',
+            fontWeight: 'bold'
+          }}
+        >
+          {procesando ? 'Guardando compra...' : 'Simular compra'}
+        </button>
+
         </div>
       </form>
     </div>
